@@ -24,6 +24,7 @@ import com.sinthoras.visualprospecting.network.ProspectingRequest;
 import com.sinthoras.visualprospecting.network.ProspectionSharing;
 import com.sinthoras.visualprospecting.network.RequestTeamUploadMessage;
 import com.sinthoras.visualprospecting.network.TeamCatchupNotification;
+import com.sinthoras.visualprospecting.network.TeamSnapshotMessage;
 import com.sinthoras.visualprospecting.network.VeinDepletionMessage;
 import com.sinthoras.visualprospecting.network.WorldIdNotification;
 import com.sinthoras.visualprospecting.task.TaskManager;
@@ -94,6 +95,11 @@ public class HooksShared {
         VP.network.registerMessage(
                 RequestTeamUploadMessage.ClientHandler.class,
                 RequestTeamUploadMessage.class,
+                networkId++,
+                Side.CLIENT);
+        VP.network.registerMessage(
+                TeamSnapshotMessage.ClientHandler.class,
+                TeamSnapshotMessage.class,
                 networkId++,
                 Side.CLIENT);
 

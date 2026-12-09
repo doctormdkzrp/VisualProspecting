@@ -9,6 +9,7 @@ import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.UUID;
+import java.util.function.LongConsumer;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -121,29 +122,45 @@ public class TeamProspectionData implements ITeamData {
     }
 
     // Pack an Ore vein position
-    static long packVein(int chunkX, int chunkZ) {
+    public static long packVein(int chunkX, int chunkZ) {
         return ((long) chunkX << 32) | (chunkZ & 0xFFFFFFFFL);
     }
 
-    static int veinChunkX(long key) {
+    public static int veinChunkX(long key) {
         return (int) (key >>> 32);
     }
 
-    static int veinChunkZ(long key) {
+    public static int veinChunkZ(long key) {
         return (int) key;
     }
 
     // Pack an Underground Fluids position. They are on a 8x8 pattern so we can divide by 8
-    static long packFluid(int chunkX, int chunkZ) {
+    public static long packFluid(int chunkX, int chunkZ) {
         return ((long) (chunkX >> 3) << 32) | ((chunkZ >> 3) & 0xFFFFFFFFL);
     }
 
-    static int fluidChunkX(long key) {
+    public static int fluidChunkX(long key) {
         return ((int) (key >>> 32)) << 3;
     }
 
-    static int fluidChunkZ(long key) {
+    public static int fluidChunkZ(long key) {
         return ((int) key) << 3;
+    }
+
+    /** Iterate the team's discovered ore vein chunk coordinates of {@code dim}. */
+    public void forEachDiscoveredVein(int dim, LongConsumer action) {
+        ensureExpanded();
+        for (long key : getDiscoveredVeinKeys(dim)) {
+            action.accept(key);
+        }
+    }
+
+    /** Iterate the team's discovered underground fluid chunk coordinates of {@code dim}. */
+    public void forEachDiscoveredFluid(int dim, LongConsumer action) {
+        ensureExpanded();
+        for (long key : getDiscoveredFluidKeys(dim)) {
+            action.accept(key);
+        }
     }
 
     // Add ore vein to team record

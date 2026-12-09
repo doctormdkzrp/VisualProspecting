@@ -8,6 +8,7 @@ import com.sinthoras.visualprospecting.database.ClientCache;
 import com.sinthoras.visualprospecting.database.WorldIdHandler;
 import com.sinthoras.visualprospecting.network.WorldIdNotification;
 import com.sinthoras.visualprospecting.task.TaskManager;
+import com.sinthoras.visualprospecting.task.TeamSnapshotTask;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
@@ -44,6 +45,7 @@ public class HooksFML {
     public void onEvent(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.player instanceof EntityPlayerMP playerMP) {
             VP.network.sendTo(new WorldIdNotification(WorldIdHandler.getWorldId()), playerMP);
+            TaskManager.SERVER_INSTANCE.addTask(new TeamSnapshotTask(playerMP));
         } else if (event.player instanceof EntityPlayer) {
             ClientCache.instance.loadVeinCache(WorldIdHandler.getWorldId());
         }

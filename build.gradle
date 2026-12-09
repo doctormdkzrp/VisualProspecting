@@ -3,3 +3,8 @@
 plugins {
     id 'com.gtnewhorizons.gtnhconvention'
 }
+
+// Team build of the team prospection login snapshot feature (see docs/workorders/WO-VP-01).
+// Overrides the git-tag derived version so the artifact is visualprospecting-1.5.42-team.1.jar.
+version = '1.5.42-team.1'
+project.ext.modVersion = version

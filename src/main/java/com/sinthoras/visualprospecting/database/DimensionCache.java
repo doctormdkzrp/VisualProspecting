@@ -416,6 +416,17 @@ public class DimensionCache {
         }
     }
 
+    public boolean setDepleted(int chunkX, int chunkZ, boolean depleted) {
+        final long key = getOreVeinKey(chunkX, chunkZ);
+        final OreVeinPosition oreVeinPosition = oreChunks.get(key);
+        if (oreVeinPosition == null || oreVeinPosition.isDepleted() == depleted) {
+            return false;
+        }
+        oreVeinPosition.setDepleted(depleted);
+        markDirty();
+        return true;
+    }
+
     public UpdateResult putOreVein(final OreVeinPosition oreVeinPosition) {
         if (oreVeinPosition.veinType == VeinType.NO_VEIN) {
             return UpdateResult.AlreadyKnown;

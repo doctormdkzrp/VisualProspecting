@@ -72,6 +72,10 @@ public class OreVeinPosition {
         depleted = !depleted;
     }
 
+    public void setDepleted(boolean depleted) {
+        this.depleted = depleted;
+    }
+
     public OreVeinPosition joinDepletedState(final OreVeinPosition other) {
         depleted = depleted || other.depleted;
         return this;

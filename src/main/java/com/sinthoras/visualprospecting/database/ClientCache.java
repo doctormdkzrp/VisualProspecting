@@ -20,6 +20,7 @@ import com.sinthoras.visualprospecting.Config;
 import com.sinthoras.visualprospecting.Tags;
 import com.sinthoras.visualprospecting.Utils;
 import com.sinthoras.visualprospecting.VP;
+import com.sinthoras.visualprospecting.database.veintypes.VeinType;
 import com.sinthoras.visualprospecting.hooks.ProspectingNotificationEvent;
 import com.sinthoras.visualprospecting.network.ProspectingRequest;
 import com.sinthoras.visualprospecting.network.VeinDepletionMessage;
@@ -89,6 +90,62 @@ public class ClientCache extends WorldCache {
                     true,
                     EnumChatFormatting.GRAY);
         }
+    }
+
+    /**
+     * Apply the team prospection snapshot received on login. Veins keep their transmitted exhaustion state (set
+     * semantics, so a server side un-mark propagates too). Underground fluids are only added when unknown locally.
+     */
+    public void applyTeamSnapshot(List<OreVeinPosition> veins, List<UndergroundFluidPosition> fluids) {
+        int addedVeins = 0;
+        int updatedDepletions = 0;
+        int skippedVeins = 0;
+
+        for (OreVeinPosition vein : veins) {
+            if (vein == null || vein.veinType == VeinType.NO_VEIN) {
+                skippedVeins++;
+                continue;
+            }
+            final OreVeinPosition localVein = getOreVein(vein.dimensionId, vein.chunkX, vein.chunkZ);
+            if (localVein == OreVeinPosition.EMPTY_VEIN) {
+                if (putOreVein(vein) != DimensionCache.UpdateResult.AlreadyKnown) {
+                    MinecraftForge.EVENT_BUS.post(new ProspectingNotificationEvent.OreVein(vein));
+                }
+                addedVeins++;
+            } else {
+                final DimensionCache dimension = dimensions.get(vein.dimensionId);
+                if (dimension != null && dimension.setDepleted(vein.chunkX, vein.chunkZ, vein.isDepleted())) {
+                    MinecraftForge.EVENT_BUS.post(new ProspectingNotificationEvent.OreVein(localVein));
+                    updatedDepletions++;
+                }
+            }
+        }
+
+        int addedFluids = 0;
+        int skippedFluids = 0;
+        for (UndergroundFluidPosition fluid : fluids) {
+            if (fluid == null || !fluid.isProspected()) {
+                skippedFluids++;
+                continue;
+            }
+            if (getUndergroundFluid(fluid.dimensionId, fluid.chunkX, fluid.chunkZ)
+                    != UndergroundFluidPosition.NOT_PROSPECTED) {
+                skippedFluids++;
+                continue;
+            }
+            if (putUndergroundFluids(fluid) != DimensionCache.UpdateResult.AlreadyKnown) {
+                MinecraftForge.EVENT_BUS.post(new ProspectingNotificationEvent.UndergroundFluid(fluid));
+            }
+            addedFluids++;
+        }
+
+        VP.LOG.info(
+                "Applied team prospection snapshot: added {} ore veins ({} depletion states updated, {} skipped), added {} underground fluids ({} skipped).",
+                addedVeins,
+                updatedDepletions,
+                skippedVeins,
+                addedFluids,
+                skippedFluids);
     }
 
     public void toggleOreVein(int dimensionId, int chunkX, int chunkZ) {
